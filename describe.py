@@ -1,5 +1,6 @@
 import pandas as pd
 import math
+import sys
 from logger import logger
 from pandas.api.types import is_numeric_dtype
 from Stats import Stats
@@ -9,7 +10,7 @@ def describe(file: str, number_of_column_to_display=0):
     result: dict[str, Stats] = {}
     try:
         df = pd.read_csv(file)
-    except (FileNotFoundError, pd.errors.EmptyDataError, pd.errors.ParserError) as e:
+    except (OSError, UnicodeDecodeError, pd.errors.EmptyDataError, pd.errors.ParserError) as e:
         logger.error("INVALID FILE: %s", e)
         return
     for name in df.columns:
@@ -24,6 +25,9 @@ def describe(file: str, number_of_column_to_display=0):
                 values.append(value)
         if len(values):
             result[name] = Stats(values)
+    if not result:
+        logger.error("NO NUMERICAL FEATURES in %s", file)
+        return
 
     STATS = {
         "Count": "count", "Mean": "mean", "Std": "std", "Min": "min",
@@ -57,5 +61,7 @@ def describe(file: str, number_of_column_to_display=0):
 
 
 if __name__ == "__main__":
-    describe("datasets/dataset_traineee.csv")
-    describe("datasets/dataset_train.csv")
+    if len(sys.argv) != 2:
+        logger.error("usage: python describe.py <dataset.csv>")
+        sys.exit(1)
+    describe(sys.argv[1])
