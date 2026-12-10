@@ -1,49 +1,22 @@
-import pandas as pd
-import math
 import sys
 from logger import logger
-from pandas.api.types import is_numeric_dtype
-from Stats import Stats
+from Stats import STATS, load_stats
 
 
-def describe(file: str, number_of_column_to_display=0):
-    result: dict[str, Stats] = {}
-    try:
-        df = pd.read_csv(file)
-    except (OSError, UnicodeDecodeError, pd.errors.EmptyDataError, pd.errors.ParserError) as e:
-        logger.error("INVALID FILE: %s", e)
-        return
-    for name in df.columns:
-        if name == 'Index':  # ignore the index
-            continue
-        column = df[name]
-        if not is_numeric_dtype(column):  # skip text columns
-            continue
-        values = []
-        for value in column:
-            if not math.isnan(value):
-                values.append(value)
-        if len(values):
-            result[name] = Stats(values)
-    if not result:
-        logger.error("NO NUMERICAL FEATURES in %s", file)
-        return
+def describe(file: str = "datasets/dataset_train.csv", number_of_column_to_display=0):
 
-    STATS = {
-        "Count": "count", "Mean": "mean", "Std": "std", "Min": "min",
-        "25%": "q25", "50%": "q50", "75%": "q75", "Max": "max",
-    }
+    columns = load_stats(file)
 
-    # limit the number of rows?
+    # limit the number of rows
     if number_of_column_to_display > 0:
-        columns = list(result)[:number_of_column_to_display]
-    else:
-        columns = result
+        while len(columns) > number_of_column_to_display:
+            columns.popitem()  # removes the last-inserted key
 
     # each column is as wide as its longest cell (header or value), plus a gap
     widths = {}
     for name in columns:
-        cells = [f"{getattr(result[name], attr):.6f}" for attr in STATS.values()]
+        # get the name of the stat
+        cells = [f"{getattr(columns[name], attr):.6f}" for attr in STATS.values()]
         widths[name] = max(min(15, len(name)), *(len(c) for c in cells)) + 2
         # we calc the biggest cell
 
@@ -56,12 +29,19 @@ def describe(file: str, number_of_column_to_display=0):
     for label, attr in STATS.items():
         print(f"{label:<8}", end="")
         for name in columns:
-            print(f"{getattr(result[name], attr):>{widths[name]}.6f}", end="")
+            print(f"{getattr(columns[name], attr):>{widths[name]}.6f}", end="")
         print()  # just prints a newline
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) > 2:
         logger.error("usage: python describe.py <dataset.csv>")
         sys.exit(1)
-    describe(sys.argv[1])
+    try:
+        if len(sys.argv) == 1:
+            describe("datasets/dataset_train.csv", 3)
+        else:
+            describe(sys.argv[1])
+    except Exception as e:
+        logger.error("%s", e)
+        sys.exit(1)
