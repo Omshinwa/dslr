@@ -89,6 +89,8 @@ if __name__ == "__main__":
             histogram()
         else:
             histogram(sys.argv[1])
+    except KeyboardInterrupt:
+        print()  # stopping before the last graph is expected
     except KeyError as e:
         logger.error("missing column: %s", e)
         sys.exit(1)
