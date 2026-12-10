@@ -12,6 +12,7 @@ import histogram as histo
 import scatter_plot as scat
 
 # What are the two features that are similar?
+# seems like Astronomy, Herbology, Ancient Runes
 
 
 def pair_plot(file: str = "datasets/dataset_train.csv"):
@@ -21,14 +22,14 @@ def pair_plot(file: str = "datasets/dataset_train.csv"):
     df = pd.read_csv(file)
     courses = df.select_dtypes("number").columns.drop("Index")
 
-    MAX_COURSE = 4
-    fig, axes = plt.subplots(MAX_COURSE, MAX_COURSE)
+    max_course = min(len(courses), 50)
+    fig, axes = plt.subplots(max_course, max_course)
 
     for row, y_course in enumerate(courses):
-        if row >= MAX_COURSE:
+        if row >= max_course:
             break
         for col, x_course in enumerate(courses):
-            if col >= MAX_COURSE:
+            if col >= max_course:
                 break
             ax = axes[row, col]
             if row == col:
@@ -39,6 +40,10 @@ def pair_plot(file: str = "datasets/dataset_train.csv"):
                 ...  # scatter x_course vs y_course, one per house
             ax.set_xticks([])   # remove tick marks from the x and y axes
             ax.set_yticks([])
+            if col == 0:
+                ax.set_ylabel(y_course[:15], fontsize=7, rotation=90)
+            if row == max_course - 1:
+                ax.set_xlabel(x_course[:15], fontsize=7, rotation=0)
     plt.show()
 
 

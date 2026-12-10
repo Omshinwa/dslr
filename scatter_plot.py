@@ -37,6 +37,8 @@ def draw_pair_ax(ax: Axes, x: str, y: str, df: pd.DataFrame):
     """
     Draws course a (x) vs course b (y), one color per house
     used in pair_plot.py
+    x: course used for the x
+    y: course used for the y
     """
     COLORS = ["red", "gold", "blue", "green"]
 
