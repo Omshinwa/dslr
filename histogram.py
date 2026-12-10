@@ -1,5 +1,6 @@
 import sys
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
 import pandas as pd
 from logger import logger
 from Stats import Stats, HOUSES
@@ -43,6 +44,32 @@ def draw_course(course: str, df: pd.DataFrame | None = None):
     plt.ylabel("Density")
     plt.legend(title="House")  # draw the labels
     plt.show()
+
+
+def draw_course_ax(ax: Axes, course: str, df: pd.DataFrame):
+    """
+    Same as draw_course(), but draws on the given ax (one cell of a grid)
+    used in pair_plot.py
+    """
+    COLORS = ["red", "gold", "blue", "green"]
+
+    scores = [df[df["Hogwarts House"] == house][course] for house in HOUSES]
+
+    # define the same range for every house, so the bins line up
+    stats = [Stats(list(score)) for score in scores]
+    low = min(s.min for s in stats)
+    high = max(s.max for s in stats)
+
+    for house, color, score in zip(HOUSES, COLORS, scores):
+        ax.hist(
+            score,
+            bins=30,
+            range=(low, high),
+            alpha=0.5,
+            color=color,
+            label=house,
+            density=True,
+        )
 
 
 def histogram(file: str = "datasets/dataset_train.csv"):

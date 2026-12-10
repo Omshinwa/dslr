@@ -1,8 +1,9 @@
 import sys
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
 import pandas as pd
 from logger import logger
-from Stats import Stats
+from Stats import Stats, HOUSES
 import itertools
 
 # What are the two features that are similar?
@@ -31,10 +32,22 @@ def scatter_plot(file: str = "datasets/dataset_train.csv"):
         plt.scatter(x=df[a], y=df[b])
         plt.show()
 
-# TODO review the Pearson correlation?
+
+def draw_pair_ax(ax: Axes, x: str, y: str, df: pd.DataFrame):
+    """
+    Draws course a (x) vs course b (y), one color per house
+    used in pair_plot.py
+    """
+    COLORS = ["red", "gold", "blue", "green"]
+
+    for house, color in zip(HOUSES, COLORS):
+        students = df[df["Hogwarts House"] == house]
+        # small dots: the cells of a pair plot are tiny
+        ax.scatter(x=students[x], y=students[y], s=1, alpha=0.5, color=color, label=house)
 
 
 def correlation(df: pd.DataFrame, a: str, b: str):
+    # TODO review the Pearson correlation?
     """
     Pearson correlation
     a: course A
