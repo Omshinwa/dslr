@@ -22,7 +22,7 @@ def pair_plot(file: str = "datasets/dataset_train.csv"):
     courses = df.select_dtypes("number").columns.drop("Index")
 
     MAX_COURSE = 4
-    fig, axes = plt.subplots(MAX_COURSE, MAX_COURSE, figsize=(20, 20))
+    fig, axes = plt.subplots(MAX_COURSE, MAX_COURSE)
 
     for row, y_course in enumerate(courses):
         if row >= MAX_COURSE:
